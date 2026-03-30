@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уборка Без Изъяна | Премиум клининг</title>
+    <!-- Чистый, современный шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        :root {
+            --text-dark: #1a1a1a;
+            --text-light: #ffffff;
+            --accent: #2563eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Onest', sans-serif;
+            cursor: none; /* Кастомный курсор */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+
+        /* 1. Идеально чистый фон (под стеклом) */
+        .clean-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2560&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+        }
+
+        /* 2. Холст для запотевшего/грязного стекла */
+        #frost-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            touch-action: none;
+        }
+
+        /* 3. Пользовательский интерфейс (поверх холста) */
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; /* Пропускаем клики сквозь UI к холсту */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto; /* Включаем клики для шапки */
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .contact-btn {
+            background: var(--text-dark);
+            color: var(--text-light);
+            padding: 12px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Центральный текст */
+        .hero-center {
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 300;
+            color: var(--text-dark);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        .hero-title strong { font-weight: 700; }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: #4b5563;
+            font-weight: 400;
+        }
+
+        /* Индикатор действия */
+        .swipe-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 40px;
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Подвал с соцсетями */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: auto;
+        }
+
+        .socials {
+            display: flex;
+            gap: 20px;
+        }
+
+        .socials a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .socials a::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background: var(--text-dark);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s;
+        }
+
+        .socials a:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .location {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+            text-align: right;
+        }
+
+        /* Кастомный курсор-губка */
+        .cursor-sponge {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            border: 2px solid rgba(255,255,255,0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.5), 0 10px 20px rgba(0,0,0,0.1);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        .hover-state .cursor-sponge {
+            width: 40px;
+            height: 40px;
+            border-color: var(--accent);
+            backdrop-filter: blur(0);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .ui-layer { padding: 20px; }
+            .hero-title { font-size: 2.5rem; }
+            footer { flex-direction: column; align-items: center; gap: 20px; }
+            .cursor-sponge, .cursor-dot { display: none; }
+            * { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновое изображение чистой комнаты -->
+    <div class="clean-background"></div>
+
+    <!-- Интерактивный холст (грязь/матовое стекло) -->
+    <canvas id="frost-canvas"></canvas>
+
+    <!-- Курсор -->
+    <div class="cursor-sponge" id="cursor-sponge"></div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+
+    <!-- Интерфейс -->
+    <div class="ui-layer">
+        <header class="anim-fade">
+            <a href="#" class="logo">Без <span>Изъяна</span></a>
+            <a href="https://t.me/uborka_001" target="_blank" class="contact-btn interactive">Рассчитать стоимость</a>
+        </header>
+
+        <div class="hero-center anim-fade" style="transition-delay: 0.2s;">
+            <h1 class="hero-title">Идеальная чистота<br><strong>в одно движение</strong></h1>
+            <p class="hero-subtitle">Сотрите этот налет. Мы сделаем то же самое с вашим домом.</p>
+            <div class="swipe-indicator">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                Проведите по экрану
+            </div>
+        </div>
+
+        <footer class="anim-fade" style="transition-delay: 0.4s;">
+            <div class="socials">
+                <a href="https://www.instagram.com/uborka_bezyzyana?igsh=ZWxwNDM4bmVnZjZ4&utm_source=qr" target="_blank" class="interactive">Instagram</a>
+                <a href="https://t.me/uborka_001" target="_blank" class="interactive">Telegram</a>
+                <a href="https://vk.ru/club233404798" target="_blank" class="interactive">ВКонтакте</a>
+            </div>
+            <div class="location">
+                Набережные Челны<br>Работаем 24/7
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Анимация появления UI
+        gsap.fromTo('.anim-fade', 
+            { opacity: 0, y: 30 }, 
+            { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: "power3.out" }
+        );
+
+        // Кастомный курсор
+        const cursorSponge = document.getElementById('cursor-sponge');
+        const cursorDot = document.getElementById('cursor-dot');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            
+            // Плавное следование большого круга
+            gsap.to(cursorSponge, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        // Ховер-эффект для кнопок и ссылок
+        document.querySelectorAll('.interactive').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hover-state'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hover-state'));
+        });
+
+        // ЛОГИКА СТИРАНИЯ "ГРЯЗИ" (Canvas)
+        const canvas = document.getElementById('frost-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Настройка размера холста
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            fillFrost();
+        }
+
+        // Заливка холста матовым/грязным цветом
+        function fillFrost() {
+            ctx.globalCompositeOperation = 'source-over';
+            // Цвет "налета" - полупрозрачный серо-белый
+            ctx.fillStyle = 'rgba(240, 244, 248, 0.95)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Функция стирания
+        function erase(x, y) {
+            // Режим удаления пикселей
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 120; // Размер "губки"
+            
+            // Плавная линия от предыдущей точки к новой
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            lastX = x;
+            lastY = y;
+
+            // Скрываем подсказку после первого движения
+            gsap.to('.swipe-indicator', { opacity: 0, duration: 0.5 });
+        }
+
+        // События мыши
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            erase(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            erase(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', () => isDrawing = false);
+
+        // События тачскрина (мобильные)
+        canvas.addEventListener('touchstart', (e) => {
+            isDrawing = true;
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+            erase(lastX, lastY);
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!isDrawing) return;
+            erase(e.touches[0].clientX, e.touches[0].clientY);
+        });
+
+        window.addEventListener('touchend', () => isDrawing = false);
+
+        // Если пользователь не трогает экран 3 секунды, делаем автоматический "взмах" для демонстрации
+        setTimeout(() => {
+            const indicator = document.querySelector('.swipe-indicator');
+            if (indicator.style.opacity === "0") return;
+
+            let dummyX = window.innerWidth / 2 - 200;
+            let dummyY = window.innerHeight / 2;
+            lastX = dummyX;
+            lastY = dummyY;
+            isDrawing = true;
+
+            gsap.to({x: dummyX, y: dummyY}, {
+                x: dummyX + 400,
+                y: dummyY - 50,
+                duration: 1.5,
+                ease: "power2.inOut",
+                onUpdate: function() {
+                    erase(this.targets()[0].x, this.targets()[0].y);
+                },
+                onComplete: () => isDrawing = true
+            });
+        }, 3000);
+
+
+ 
+
+    </script>
+</body>
+</html>
