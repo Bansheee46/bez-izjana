@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Уборка Без Изъяна | Premium Cleaning</title>
+    <title>Уборка Без Изъяна | Клининг Набережные Челны</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@200;300;400;500;700&display=swap" rel="stylesheet">
     
@@ -16,22 +16,19 @@
 
     <style>
         :root {
-            --bg-dark: #020303; /* Максимально темный фон */
+            --bg-dark: #020303; 
             --text-main: #ffffff;
-            --text-muted: #a4b5b4; /* Сделал текст чуть светлее для читаемости */
+            --text-muted: #a4b5b4; 
             --accent-mint: #54c9a6;
-            --glass-bg: rgba(10, 15, 15, 0.75); /* Затемнил стекло */
+            --glass-bg: rgba(10, 15, 15, 0.6); 
             --glass-border: rgba(84, 201, 166, 0.15);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Onest', sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Onest', sans-serif; background-color: var(--bg-dark);
+            color: var(--text-main); overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
 
         #webgl-canvas {
@@ -39,144 +36,139 @@
             z-index: 0; pointer-events: none;
         }
 
-        /* Добавил тень для текста, чтобы 3D модель его не перекрывала */
-        .ui-layer { 
-            position: relative; 
-            z-index: 10; 
-            width: 100%;
-            text-shadow: 0 4px 20px rgba(0,0,0,0.9); 
-        }
+        .ui-layer { position: relative; z-index: 10; width: 100%; text-shadow: 0 4px 20px rgba(0,0,0,0.9); }
 
         header {
-            position: fixed; top: 0; left: 0; width: 100%;
-            padding: 1.5rem 5vw;
+            position: fixed; top: 0; left: 0; width: 100%; padding: 1.5rem 5vw;
             display: flex; justify-content: space-between; align-items: center;
-            z-index: 100;
-            transition: background 0.3s, backdrop-filter 0.3s;
+            z-index: 100; transition: background 0.4s, backdrop-filter 0.4s;
         }
         header.scrolled {
-            background: rgba(2, 3, 3, 0.85);
-            backdrop-filter: blur(15px);
+            background: rgba(2, 3, 3, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
             border-bottom: 1px solid var(--glass-border);
         }
 
         .logo { font-weight: 700; letter-spacing: 0.05em; font-size: 1.2rem; cursor: pointer; text-shadow: none; }
         .logo span { color: var(--accent-mint); font-weight: 300; }
+        .city-tag { font-size: 0.75rem; font-weight: 300; color: var(--text-muted); display: block; margin-top: 2px; letter-spacing: 0; }
 
+        /* Анимированные ссылки меню */
         nav { display: flex; gap: 2rem; }
         nav a {
-            color: var(--text-main); text-decoration: none; text-shadow: none;
-            font-size: 0.9rem; font-weight: 300; text-transform: uppercase;
-            letter-spacing: 1px; transition: color 0.3s; cursor: pointer;
+            color: var(--text-main); text-decoration: none; text-shadow: none; position: relative;
+            font-size: 0.9rem; font-weight: 300; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
         }
-        nav a:hover { color: var(--accent-mint); }
+        nav a::after {
+            content: ''; position: absolute; left: 0; bottom: -4px; width: 100%; height: 1px;
+            background: var(--accent-mint); transform: scaleX(0); transform-origin: right;
+            transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 
+        /* Кнопки */
         .btn {
-            background: var(--accent-mint); color: var(--bg-dark);
-            padding: 0.8rem 1.5rem; border-radius: 30px; text-shadow: none;
-            text-decoration: none; font-weight: 600; font-size: 0.9rem;
-            transition: transform 0.3s, box-shadow 0.3s;
-            display: inline-block; cursor: pointer; border: none;
+            background: var(--accent-mint); color: var(--bg-dark); padding: 0.8rem 1.8rem;
+            border-radius: 30px; text-shadow: none; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+            display: inline-block; cursor: pointer; border: none; outline: none; will-change: transform;
         }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(84, 201, 166, 0.3);
-        }
+        .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--glass-border); }
 
         section {
-            width: 100%; min-height: 100vh;
-            display: flex; flex-direction: column; justify-content: center;
-            padding: 120px 5vw; position: relative;
+            width: 100%; min-height: 100vh; display: flex; flex-direction: column; 
+            justify-content: center; padding: 120px 5vw; position: relative;
         }
 
-        /* Градиентные подложки под текст для идеальной читаемости */
-        .text-bg-left {
-            position: absolute; top: 0; left: 0; width: 60%; height: 100%;
-            background: radial-gradient(ellipse at left, rgba(2,3,3,0.8) 0%, transparent 70%);
-            z-index: -1; pointer-events: none;
-        }
-        .text-bg-right {
-            position: absolute; top: 0; right: 0; width: 60%; height: 100%;
-            background: radial-gradient(ellipse at right, rgba(2,3,3,0.8) 0%, transparent 70%);
-            z-index: -1; pointer-events: none;
-        }
+        /* Фоновые тени для читаемости */
+        .text-bg-left { position: absolute; top: 0; left: 0; width: 60%; height: 100%; background: radial-gradient(ellipse at left, rgba(2,3,3,0.85) 0%, transparent 70%); z-index: -1; pointer-events: none; }
+        .text-bg-right { position: absolute; top: 0; right: 0; width: 60%; height: 100%; background: radial-gradient(ellipse at right, rgba(2,3,3,0.85) 0%, transparent 70%); z-index: -1; pointer-events: none; }
+        .text-bg-center { position: absolute; top: 0; left: 20%; width: 60%; height: 100%; background: radial-gradient(circle at center, rgba(2,3,3,0.85) 0%, transparent 70%); z-index: -1; pointer-events: none; }
 
-        h1 {
-            font-size: clamp(3.5rem, 8vw, 8rem);
-            font-weight: 300; line-height: 0.95; text-transform: uppercase;
-            margin-bottom: 1.5rem;
-        }
+        h1 { font-size: clamp(3.5rem, 8vw, 8rem); font-weight: 300; line-height: 0.95; text-transform: uppercase; margin-bottom: 1.5rem; }
         h1 span { font-weight: 700; display: block; color: var(--text-main); }
         h1 span.mint { color: var(--accent-mint); }
-
-        h2 {
-            font-size: clamp(2.5rem, 5vw, 4.5rem);
-            font-weight: 300; line-height: 1; margin-bottom: 2rem;
-        }
+        h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1; margin-bottom: 2rem; }
         h2 span { font-weight: 700; }
+        p { font-size: 1.15rem; font-weight: 300; color: var(--text-muted); max-width: 500px; line-height: 1.6; margin-bottom: 2rem; }
 
-        p {
-            font-size: 1.15rem; font-weight: 300; color: var(--text-muted);
-            max-width: 500px; line-height: 1.6; margin-bottom: 2rem;
+        /* Social links row */
+        .social-links { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; text-shadow: none; }
+        .social-links a {
+            color: var(--text-main); text-decoration: none; font-weight: 400; font-size: 0.85rem;
+            border: 1px solid var(--glass-border); padding: 0.6rem 1.2rem; border-radius: 30px;
+            transition: all 0.3s; background: transparent; text-transform: uppercase; letter-spacing: 1px;
+            display: inline-block; will-change: transform;
         }
+        .social-links a:hover { background: var(--accent-mint); color: var(--bg-dark); border-color: var(--accent-mint); }
 
         #hero { align-items: flex-start; }
         #about { align-items: flex-end; text-align: right; }
         #about p { margin-left: auto; }
-        #services { align-items: flex-start; }
         
-        .services-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem; width: 100%; max-width: 1200px; margin-top: 2rem;
-        }
+        #services { align-items: flex-start; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; width: 100%; max-width: 1200px; margin-top: 2rem; }
         
         #process { align-items: flex-end; text-align: right; }
         .process-list { list-style: none; max-width: 500px; margin-left: auto; }
-        .process-list li {
-            border-bottom: 1px solid rgba(255,255,255,0.1); padding: 1.5rem 0;
-            display: flex; justify-content: space-between; align-items: center;
-        }
+        .process-list li { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; }
         .process-list li:last-child { border-bottom: none; }
-        .process-list span { font-family: monospace; color: var(--accent-mint); font-size: 1.2rem; }
+        .process-list span { font-family: monospace; color: var(--accent-mint); font-size: 1.2rem; text-shadow: none; }
         
-        #contact { align-items: center; text-align: center; justify-content: center; min-height: 80vh; }
-        #contact p { margin: 0 auto 3rem auto; }
-        .contact-form {
-            display: flex; flex-direction: column; gap: 1.5rem;
-            width: 100%; max-width: 400px; margin: 0 auto;
+        /* Секция Контактов - НОВЫЙ ДИЗАЙН */
+        #contact { align-items: center; text-align: center; justify-content: center; min-height: 100vh; }
+        .contact-wrapper {
+            background: var(--glass-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 4rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; width: 100%; max-width: 1100px;
+            text-align: left; text-shadow: none; box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden;
         }
+        /* Легкий градиент внутри карточки для объема */
+        .contact-wrapper::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(84,201,166,0.05) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+        .contact-left, .contact-right { position: relative; z-index: 1; }
+        .contact-left p { margin-bottom: 1.5rem; }
+        
+        .contact-info-block { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--glass-border); }
+        .contact-info-block a { display: block; color: var(--text-main); text-decoration: none; font-size: 1.5rem; font-weight: 500; margin-bottom: 0.5rem; transition: color 0.3s; }
+        .contact-info-block a:hover { color: var(--accent-mint); }
+        .contact-info-block span { color: var(--text-muted); font-size: 0.9rem; }
+
+        .contact-form { display: flex; flex-direction: column; gap: 1.5rem; height: 100%; justify-content: center; }
         .contact-form input {
-            background: rgba(10,15,15,0.8); border: 1px solid var(--glass-border);
-            padding: 1rem 1.5rem; color: white; font-size: 1rem; font-family: 'Onest', sans-serif;
-            border-radius: 8px; transition: border-color 0.3s; outline: none; text-shadow: none;
+            background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding: 1rem 0; color: white; font-size: 1.1rem; font-family: 'Onest', sans-serif;
+            transition: all 0.3s; outline: none; text-shadow: none;
         }
-        .contact-form input:focus { border-color: var(--accent-mint); }
+        .contact-form input:focus { border-bottom-color: var(--accent-mint); background: rgba(84,201,166,0.02); padding-left: 10px; }
+        .contact-form .btn { margin-top: 1.5rem; align-self: flex-start; padding: 1rem 2.5rem; }
 
         .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            padding: 2.5rem 2rem; border-radius: 16px;
-            transition: all 0.4s ease; text-align: left; text-shadow: none;
+            background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); padding: 2.5rem 2rem; border-radius: 16px;
+            transition: all 0.4s ease; text-align: left; text-shadow: none; display: flex; flex-direction: column; justify-content: space-between;
         }
-        .glass-card:hover {
-            background: rgba(15, 25, 25, 0.9);
-            border-color: var(--accent-mint);
-            transform: translateY(-5px);
-        }
-        .glass-card h3 { font-weight: 500; font-size: 1.5rem; margin-bottom: 1rem; color: #fff; }
-        .glass-card p { font-size: 0.95rem; margin-bottom: 0; color: var(--text-muted); }
+        .glass-card:hover { background: rgba(15, 25, 25, 0.9); border-color: var(--accent-mint); transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.4); }
+        .glass-card h3 { font-weight: 500; font-size: 1.4rem; margin-bottom: 1rem; color: #fff; }
+        .glass-card p { font-size: 0.95rem; margin-bottom: 1.5rem; color: var(--text-muted); line-height: 1.5; }
+        .glass-card .price { font-family: monospace; font-size: 1.1rem; color: var(--accent-mint); font-weight: 600; margin-top: auto; }
 
         #loader {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-dark); z-index: 999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            color: var(--accent-mint); font-family: monospace; transition: opacity 1s; text-shadow: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--accent-mint); font-family: monospace; transition: opacity 1s; text-shadow: none;
         }
         .loader-bar { width: 200px; height: 2px; background: rgba(255,255,255,0.1); margin-top: 20px; position: relative; overflow: hidden; }
         .loader-progress { position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: var(--accent-mint); transition: width 0.2s; }
 
-        .reveal { opacity: 0; transform: translateY(40px); }
+        /* Начальное состояние для каскадной анимации текста */
+        .reveal { opacity: 0; transform: translateY(30px); }
+
+        @media (max-width: 900px) {
+            .contact-wrapper { grid-template-columns: 1fr; padding: 2rem; gap: 3rem; }
+            .contact-form .btn { align-self: stretch; text-align: center; }
+        }
 
         @media (max-width: 768px) {
             nav { display: none; }
@@ -185,66 +177,76 @@
             #about p, .process-list { margin-left: 0; }
             .process-list li { flex-direction: row-reverse; justify-content: flex-end; gap: 20px; }
             .text-bg-right { right: auto; left: 0; width: 100%; background: radial-gradient(ellipse at left, rgba(2,3,3,0.8) 0%, transparent 80%); }
+            .social-links { justify-content: flex-start; }
         }
     </style>
 </head>
 <body>
 
     <div id="loader">
-        <div id="loader-text">Загрузка магии... 0%</div>
+        <div id="loader-text">прибираемся... 0%</div>
         <div class="loader-bar"><div class="loader-progress" id="loader-progress"></div></div>
     </div>
 
     <canvas id="webgl-canvas"></canvas>
 
     <header id="header">
-        <div class="logo" onclick="scrollToSec('#hero')">Уборка <span>Без Изъяна</span></div>
+        <div class="logo" onclick="scrollToSec('#hero')">Уборка <span>Без Изъяна</span><span class="city-tag">Набережные Челны</span></div>
         <nav>
             <a onclick="scrollToSec('#about')">О нас</a>
-            <a onclick="scrollToSec('#services')">Услуги</a>
+            <a onclick="scrollToSec('#services')">Услуги и цены</a>
             <a onclick="scrollToSec('#process')">Как мы работаем</a>
         </nav>
-        <button class="btn" onclick="scrollToSec('#contact')">Заказать аудит</button>
+        <button class="btn hover-magnetic" onclick="scrollToSec('#contact')">Заказать аудит</button>
     </header>
 
     <main class="ui-layer">
         
         <section id="hero">
             <div class="text-bg-left"></div>
-            <div style="max-width: 600px;">
+            <div style="max-width: 650px;" class="stagger-wrap">
                 <h1 class="reveal">Искусство<br><span>Безупречной</span><span class="mint">Чистоты</span></h1>
-                <p class="reveal">Мы превращаем хаос в абсолютный порядок. Инновационный премиум-клининг для тех, кто ценит свое время и пространство.</p>
-                <div class="reveal">
-                    <button class="btn" onclick="scrollToSec('#contact')">Оставить заявку</button>
+                <p class="reveal">Профессиональный клининг в Набережных Челнах. Мы берем на себя все заботы — от доставки инвентаря до финального блеска. Работаем 24/7 без выходных.</p>
+                <div class="reveal action-btns">
+                    <button class="btn hover-magnetic" onclick="scrollToSec('#contact')" style="margin-right: 15px; margin-bottom: 15px;">Оставить заявку</button>
+                    <a href="tel:+79600466490" class="btn btn-outline hover-magnetic">+7 960 046-64-90</a>
                 </div>
             </div>
         </section>
 
         <section id="about">
             <div class="text-bg-right"></div>
-            <div style="max-width: 600px;">
-                <h2 class="reveal">Молекулярный<br><span>Подход</span></h2>
-                <p class="reveal">Мы не просто стираем пыль. Наша команда использует передовые алгоритмы очистки, экологичные составы и дизайнерский подход, чтобы вернуть вашему дому первозданный вид.</p>
-                <p class="reveal">Каждый наш сотрудник — это специалист по детоксикации пространства.</p>
+            <div style="max-width: 600px;" class="stagger-wrap">
+                <h2 class="reveal">Главное<br><span>Правило</span></h2>
+                <p class="reveal">«Мы всегда убираемся, как у себя дома» — это не просто слова, это стандарт нашей работы. Внимание к каждой мелочи и труднодоступным местам.</p>
+                <p class="reveal">Специалисты привозят с собой весь необходимый профессиональный инвентарь и проверенную химию. Вам не нужно ни о чем беспокоиться.</p>
             </div>
         </section>
 
         <section id="services">
             <div class="text-bg-left"></div>
-            <div>
-                <h2 class="reveal">Наши <span>Услуги</span></h2>
+            <div class="stagger-wrap" style="width: 100%;">
+                <h2 class="reveal">Услуги <span>и Цены</span></h2>
                 <div class="services-grid">
                     <div class="glass-card reveal">
-                        <h3>Генеральный сброс</h3>
-                        <p>Полная перезагрузка вашего дома. Глубокая очистка каждого миллиметра поверхностей, включая труднодоступные зоны.</p>
+                        <h3>Поддерживающая уборка</h3>
+                        <p>Регулярное поддержание чистоты и порядка. Сохраняем результаты генеральной уборки и не допускаем сильного загрязнения.</p>
+                        <div class="price">от 103 ₽ / м²</div>
                     </div>
                     <div class="glass-card reveal">
-                        <h3>Пост-ремонтный детокс</h3>
-                        <p>Удаление строительной пыли, следов краски и цемента. Подготовка нового пространства к счастливой жизни.</p>
+                        <h3>Генеральная уборка</h3>
+                        <p>Комплексная и тщательная очистка всего помещения от накопившихся загрязнений во всех труднодоступных местах.</p>
+                        <div class="price">от 130 ₽ / м²</div>
                     </div>
                     <div class="glass-card reveal">
-                        <h3>Экстракция мебели</h3>
-                        <p>Глубокая химчистка мягкой мебели и ковров с использованием гипоаллергенных премиум-составов.</p>
+                        <h3>Уборка после ремонта</h3>
+                        <p>Тотальная очистка помещения от строительной пыли, следов краски и цемента. Подготовка дома к комфортному проживанию.</p>
+                        <div class="price">от 150 ₽ / м²</div>
+                    </div>
+                    <div class="glass-card reveal">
+                        <h3>Химчистка и Спец. услуги</h3>
+                        <p>Мойка окон, глубокая экстракция мягкой мебели и ковров. Также выполняем сложный клининг после потопов.</p>
+                        <div class="price">Индивидуально</div>
                     </div>
                 </div>
             </div>
@@ -252,33 +254,53 @@
 
         <section id="process">
             <div class="text-bg-right"></div>
-            <div style="max-width: 600px;">
+            <div style="max-width: 600px;" class="stagger-wrap">
                 <h2 class="reveal">Алгоритм<br><span>Работы</span></h2>
                 <ul class="process-list">
-                    <li class="reveal"><h3>01. Анализ пространства</h3><span>Аудит</span></li>
-                    <li class="reveal"><h3>02. Подбор составов</h3><span>Химия</span></li>
+                    <li class="reveal"><h3>01. Оценка и расчет</h3><span>Заявка</span></li>
+                    <li class="reveal"><h3>02. Выезд команды (24/7)</h3><span>Логистика</span></li>
                     <li class="reveal"><h3>03. Тотальная очистка</h3><span>Процесс</span></li>
-                    <li class="reveal"><h3>04. Приемка результата</h3><span>Финал</span></li>
+                    <li class="reveal"><h3>04. Идеальный результат</h3><span>Приемка</span></li>
                 </ul>
             </div>
         </section>
 
         <section id="contact">
-            <div>
-                <h2 class="reveal">Готовы к <span>обновлению?</span></h2>
-                <p class="reveal">Оставьте свои данные, и наш менеджер свяжется с вами для расчета стоимости и подбора удобного времени.</p>
-                <form class="contact-form reveal" onsubmit="event.preventDefault(); alert('Заявка отправлена!');">
-                    <input type="text" placeholder="Ваше имя" required>
-                    <input type="tel" placeholder="Номер телефона" required>
-                    <button type="submit" class="btn">Заказать клининг</button>
-                </form>
+            <div class="text-bg-center"></div>
+            <div class="contact-wrapper stagger-wrap">
+                
+                <div class="contact-left">
+                    <h2 class="reveal" style="margin-bottom: 1rem;">Готовы к <span>обновлению?</span></h2>
+                    <p class="reveal">Оставьте свои данные, и наш менеджер свяжется с вами для расчета стоимости и подбора удобного времени.</p>
+                    
+                    <div class="social-links reveal">
+                        <a href="https://www.instagram.com/uborka_bezyzyana" target="_blank" class="hover-magnetic">Insta</a>
+                        <a href="https://t.me/uborka_001" target="_blank" class="hover-magnetic">Telegram</a>
+                        <a href="https://vk.ru/club233404798" target="_blank" class="hover-magnetic">VK</a>
+                    </div>
+
+                    <div class="contact-info-block reveal">
+                        <a href="tel:+79600466490" class="hover-magnetic">+7 (960) 046-64-90</a>
+                        <span>БЦ 2.18, 2-й комплекс, 18, офис 34 (Набережные Челны)</span>
+                    </div>
+                </div>
+
+                <div class="contact-right">
+                    <form class="contact-form reveal" onsubmit="event.preventDefault(); alert('Заявка отправлена! Менеджер свяжется с вами в ближайшее время.');">
+                        <input type="text" placeholder="Ваше имя" required>
+                        <input type="tel" placeholder="Номер телефона" required>
+                        <input type="text" placeholder="Площадь помещения (м²), необязательно">
+                        <button type="submit" class="btn hover-magnetic">Вызвать клининг</button>
+                    </form>
+                </div>
+
             </div>
         </section>
 
     </main>
 
     <script>
-        // --- 1. ПЛАВНЫЙ СКРОЛЛ ---
+        // ЛОГИКА СКРОЛЛА
         const lenis = new Lenis({ duration: 1.5, smooth: true });
         function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
@@ -295,7 +317,20 @@
             else document.getElementById('header').classList.remove('scrolled');
         });
 
-        // --- 2. THREE.JS ---
+        // МАГНИТНЫЕ КНОПКИ (Premium-эффект)
+        document.querySelectorAll('.hover-magnetic').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                gsap.to(btn, { x: x * 0.3, y: y * 0.3, duration: 0.4, ease: "power2.out" });
+            });
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" });
+            });
+        });
+
+        // THREE.JS
         const canvas = document.getElementById('webgl-canvas');
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x020303, 0.035); 
@@ -310,33 +345,24 @@
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.1;
 
-        // --- 3. ОСВЕЩЕНИЕ ---
         const hemiLight = new THREE.HemisphereLight(0xffffff, 0x54c9a6, 0.5);
         scene.add(hemiLight);
-
         const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
         keyLight.position.set(5, 5, 4);
         scene.add(keyLight);
-
         const rimLight = new THREE.DirectionalLight(0x54c9a6, 2.5);
         rimLight.position.set(-5, 5, -4);
         scene.add(rimLight);
 
-        // --- 4. ПЫЛИНКИ ---
         const particlesGeometry = new THREE.BufferGeometry();
-        const particlesCount = 400; // Немного уменьшил, чтобы не мешали тексту
+        const particlesCount = 400; 
         const posArray = new Float32Array(particlesCount * 3);
-        for(let i = 0; i < particlesCount * 3; i++) {
-            posArray[i] = (Math.random() - 0.5) * 20; 
-        }
+        for(let i = 0; i < particlesCount * 3; i++) { posArray[i] = (Math.random() - 0.5) * 20; }
         particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        const particlesMaterial = new THREE.PointsMaterial({
-            size: 0.03, color: 0x54c9a6, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending
-        });
+        const particlesMaterial = new THREE.PointsMaterial({ size: 0.03, color: 0x54c9a6, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending });
         const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
         scene.add(particlesMesh);
 
-        // --- 5. ЗАГРУЗКА ---
         const modelContainer = new THREE.Group(); 
         scene.add(modelContainer);
         let modelObj = null; 
@@ -360,51 +386,39 @@
         const gltfLoader = new THREE.GLTFLoader(manager);
         gltfLoader.load('monkey.glb', (gltf) => {
             modelObj = gltf.scene;
-            
             const box = new THREE.Box3().setFromObject(modelObj);
             const center = box.getCenter(new THREE.Vector3());
             modelObj.position.sub(center); 
 
             modelObj.traverse((child) => {
                 if (child.isMesh && child.material) {
-                    child.material.roughness = 0.35; 
-                    child.material.metalness = 0.1;
+                    child.material.roughness = 0.35; child.material.metalness = 0.1;
                 }
             });
 
-            const scale = 3.5; 
-            modelObj.scale.set(scale, scale, scale);
+            const scale = 3.5; modelObj.scale.set(scale, scale, scale);
 
             const wrapper = new THREE.Group();
             wrapper.add(modelObj);
             modelContainer.add(wrapper);
             
-            // Стартовая позиция
             modelContainer.position.set(4, 0, 1);
             modelContainer.rotation.set(0.1, -0.3, 0);
         });
 
-        // --- 6. GSAP АНИМАЦИИ (ПЛАВНЫЙ МАРШРУТ) ---
+        // ПЛАВНЫЕ АНИМАЦИИ (ТЕКСТ + МОДЕЛЬ)
         function initAnimations() {
-            gsap.utils.toArray('.reveal').forEach(el => {
-                gsap.to(el, {
-                    scrollTrigger: { trigger: el, start: "top 85%" },
-                    opacity: 1, y: 0, duration: 1, ease: "power3.out"
+            // Каскадное появление текста (stagger) - Мягкое проявление элементов друг за другом
+            gsap.utils.toArray('.stagger-wrap').forEach(wrap => {
+                const elements = wrap.querySelectorAll('.reveal');
+                gsap.to(elements, {
+                    scrollTrigger: { trigger: wrap, start: "top 80%" },
+                    opacity: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "power4.out"
                 });
             });
 
-            // ИСПРАВЛЕНИЕ: Создаем единый таймлайн без разрывов
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: ".ui-layer",
-                    start: "top top",
-                    end: "bottom bottom",
-                    // Увеличили scrub до 2.5 - это дает "воздушность", убирает жесткую фиксацию и прыжки
-                    scrub: 2.5 
-                }
-            });
+            const tl = gsap.timeline({ scrollTrigger: { trigger: ".ui-layer", start: "top top", end: "bottom bottom", scrub: 2.5 }});
 
-            // Используем ease: "sine.inOut" вместо power2. Это делает переходы между точками мягкими.
             tl.to(modelContainer.position, { x: -4.5, y: -0.5, z: 0.5, ease: "sine.inOut" }, "step1")
               .to(modelContainer.rotation, { x: -0.1, y: 0.4, z: -0.1, ease: "sine.inOut" }, "step1")
               
@@ -414,27 +428,18 @@
               .to(modelContainer.position, { x: -4, y: 0, z: 1, ease: "sine.inOut" }, "step3")
               .to(modelContainer.rotation, { x: -0.1, y: 0.3, z: -0.1, ease: "sine.inOut" }, "step3")
               
-              .to(modelContainer.position, { x: 0, y: 1, z: 3, ease: "power2.out" }, "step4")
+              .to(modelContainer.position, { x: 0, y: 0.5, z: 2.5, ease: "power2.out" }, "step4")
               .to(modelContainer.rotation, { x: 0, y: 0, z: 0, ease: "power2.out" }, "step4");
         }
 
-        // --- 7. РЕНДЕР И МЫШЬ ---
-        let mouseX = 0; let mouseY = 0;
-        let targetX = 0; let targetY = 0;
-        let windowHalfX = window.innerWidth / 2; 
-        let windowHalfY = window.innerHeight / 2;
+        let mouseX = 0; let mouseY = 0; let targetX = 0; let targetY = 0;
+        let windowHalfX = window.innerWidth / 2; let windowHalfY = window.innerHeight / 2;
 
-        document.addEventListener('mousemove', (event) => {
-            mouseX = (event.clientX - windowHalfX);
-            mouseY = (event.clientY - windowHalfY);
-        });
+        document.addEventListener('mousemove', (event) => { mouseX = (event.clientX - windowHalfX); mouseY = (event.clientY - windowHalfY); });
 
         window.addEventListener('resize', () => {
-            windowHalfX = window.innerWidth / 2;
-            windowHalfY = window.innerHeight / 2;
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            windowHalfX = window.innerWidth / 2; windowHalfY = window.innerHeight / 2;
+            camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
         const clock = new THREE.Clock();
@@ -445,20 +450,13 @@
 
             if(modelObj) {
                 modelObj.position.y = Math.sin(elapsedTime * 1.5) * 0.1;
-                
-                // Уменьшил силу слежения за курсором, чтобы она не конфликтовала со скроллом
-                targetX = mouseX * 0.0005;
-                targetY = mouseY * 0.0005;
-                
+                targetX = mouseX * 0.0005; targetY = mouseY * 0.0005;
                 modelObj.rotation.y += 0.03 * (targetX - modelObj.rotation.y);
                 modelObj.rotation.x += 0.03 * (targetY - modelObj.rotation.x);
             }
 
-            particlesMesh.rotation.y = elapsedTime * 0.02;
-            particlesMesh.position.y = Math.sin(elapsedTime * 0.5) * 0.1;
-
-            scene.rotation.x += 0.01 * ((mouseY * 0.0001) - scene.rotation.x);
-            scene.rotation.y += 0.01 * ((mouseX * 0.0001) - scene.rotation.y);
+            particlesMesh.rotation.y = elapsedTime * 0.02; particlesMesh.position.y = Math.sin(elapsedTime * 0.5) * 0.1;
+            scene.rotation.x += 0.01 * ((mouseY * 0.0001) - scene.rotation.x); scene.rotation.y += 0.01 * ((mouseX * 0.0001) - scene.rotation.y);
 
             renderer.render(scene, camera);
         }
