@@ -185,8 +185,8 @@
             #hero { min-height: 100vh; padding-top: 120px; justify-content: center; }
             .text-bg-left, .text-bg-right { display: none; }
             
-            /* Подложка для мобилок, чтобы текст читался, пока на фоне летает 3D модель */
-            .mobile-overlay { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(2,3,3,0.9) 0%, rgba(2,3,3,0.6) 100%); z-index: -1; pointer-events: none; }
+            /* На мобилке 3D модели нет, поэтому фон делаем чисто темным с пылинками */
+            .mobile-overlay { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(2,3,3,0.9) 0%, rgba(2,3,3,0.7) 100%); z-index: -1; pointer-events: none; }
 
             #about, #process { align-items: flex-start; text-align: left; }
             #about p, .process-list { margin-left: 0; }
@@ -219,7 +219,7 @@
 <body>
 
     <div id="loader">
-        <div id="loader-text">Синхронизация чистоты... 0%</div>
+        <div id="loader-text">Инициализация... 0%</div>
         <div class="loader-bar"><div class="loader-progress" id="loader-progress"></div></div>
     </div>
 
@@ -399,6 +399,7 @@
         const keyLight = new THREE.DirectionalLight(0xffffff, 1.2); keyLight.position.set(5, 5, 4); scene.add(keyLight);
         const rimLight = new THREE.DirectionalLight(0x54c9a6, 2.5); rimLight.position.set(-5, 5, -4); scene.add(rimLight);
 
+        // Пылинки остаются всегда
         const particlesCount = isMobile ? 100 : 400; 
         const posArray = new Float32Array(particlesCount * 3);
         for(let i=0; i<particlesCount*3; i++) posArray[i] = (Math.random() - 0.5) * 20; 
@@ -409,6 +410,7 @@
         const modelContainer = new THREE.Group(); scene.add(modelContainer);
         let modelObj = null; 
 
+        // Функция запуска сайта (убирает лоадер и стартует анимации текста)
         function startSite() {
             gsap.to('#loader', { opacity: 0, duration: 0.5, onComplete: () => { 
                 document.getElementById('loader').style.display = 'none'; 
@@ -416,74 +418,67 @@
             }});
         }
 
-        // --- ЗАГРУЗКА МОДЕЛИ ВЕРНУЛАСЬ ДЛЯ ВСЕХ УСТРОЙСТВ ---
-        const manager = new THREE.LoadingManager();
-        manager.onProgress = (url, itemsLoaded, itemsTotal) => {
-            const p = (itemsLoaded / itemsTotal) * 100;
-            document.getElementById('loader-text').innerText = `Синхронизация... ${Math.round(p)}%`;
-            document.getElementById('loader-progress').style.width = `${p}%`;
-        };
-        
-        manager.onLoad = () => startSite();
-        
-        manager.onError = (url) => {
-            console.error('Ошибка загрузки 3D модели:', url);
-            document.getElementById('loader-text').innerText = `Пропуск 3D...`;
-            setTimeout(startSite, 500); 
-        };
-
-        const dracoLoader = new THREE.DRACOLoader();
-        dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
-        
-        const gltfLoader = new THREE.GLTFLoader(manager);
-        gltfLoader.setDRACOLoader(dracoLoader);
-
-        gltfLoader.load('monkey.glb', (gltf) => {
-            modelObj = gltf.scene;
-            const box = new THREE.Box3().setFromObject(modelObj);
-            modelObj.position.sub(box.getCenter(new THREE.Vector3())); 
+        // --- ЛОГИКА ЗАГРУЗКИ (ОТКЛЮЧЕНА МОДЕЛЬ ДЛЯ МОБИЛОК) ---
+        if (isMobile) {
+            // На мобилках пропускаем загрузку модели, сразу открываем сайт.
+            // Останется только премиум-фон из мятных частиц.
+            setTimeout(startSite, 100); 
+        } else {
+            // На ПК загружаем 3D модель как обычно
+            const manager = new THREE.LoadingManager();
+            manager.onProgress = (url, itemsLoaded, itemsTotal) => {
+                const p = (itemsLoaded / itemsTotal) * 100;
+                document.getElementById('loader-text').innerText = `Синхронизация... ${Math.round(p)}%`;
+                document.getElementById('loader-progress').style.width = `${p}%`;
+            };
             
-            modelObj.traverse((child) => {
-                if (child.isMesh && child.material) {
-                    child.material.roughness = 0.35; 
-                    if(isMobile) child.material.metalness = 0; // На мобилках выключаем металл для FPS
-                }
+            // Если все загрузилось успешно
+            manager.onLoad = () => startSite();
+            
+            // FALLBACK: Если модель не найдена или ошибка Draco — сайт все равно запустится!
+            manager.onError = (url) => {
+                console.error('Ошибка загрузки 3D модели:', url);
+                document.getElementById('loader-text').innerText = `Пропуск 3D...`;
+                setTimeout(startSite, 500); 
+            };
+
+            const dracoLoader = new THREE.DRACOLoader();
+            dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
+            
+            const gltfLoader = new THREE.GLTFLoader(manager);
+            gltfLoader.setDRACOLoader(dracoLoader);
+
+            gltfLoader.load('monkey.glb', (gltf) => {
+                modelObj = gltf.scene;
+                const box = new THREE.Box3().setFromObject(modelObj);
+                modelObj.position.sub(box.getCenter(new THREE.Vector3())); 
+                
+                modelObj.traverse((child) => {
+                    if (child.isMesh && child.material) child.material.roughness = 0.35; 
+                });
+
+                modelObj.scale.set(3.5, 3.5, 3.5);
+                const wrapper = new THREE.Group(); wrapper.add(modelObj); modelContainer.add(wrapper);
+            }, undefined, (err) => {
+                console.error("Глобальная ошибка GLTF:", err);
             });
+        }
 
-            const scale = isMobile ? 2.5 : 3.5; 
-            modelObj.scale.set(scale, scale, scale);
-            const wrapper = new THREE.Group(); wrapper.add(modelObj); modelContainer.add(wrapper);
-        }, undefined, (err) => {
-            console.error("Глобальная ошибка GLTF:", err);
-        });
-
-        // --- ЛОГИКА АНИМАЦИИ (GSAP) ---
         function initAnimations() {
+            // Анимация текста
             gsap.utils.toArray('.stagger-wrap').forEach(wrap => {
                 gsap.to(wrap.querySelectorAll('.reveal'), { scrollTrigger: { trigger: wrap, start: "top 85%" }, opacity: 1, y: 0, duration: 1, stagger: 0.15, ease: "power4.out" });
             });
 
-            let mm = gsap.matchMedia();
-
-            // ДЕСКТОП: Классический полет вправо-влево
-            mm.add("(min-width: 769px)", () => {
+            // Анимация модели ТОЛЬКО ДЛЯ ПК
+            if (!isMobile) {
                 modelContainer.position.set(4, 0, 1); modelContainer.rotation.set(0.1, -0.3, 0);
                 gsap.timeline({ scrollTrigger: { trigger: ".ui-layer", start: "top top", end: "bottom bottom", scrub: 2.5 }})
                   .to(modelContainer.position, { x: -4.5, y: -0.5, z: 0.5, ease: "sine.inOut" }, "s1").to(modelContainer.rotation, { x: -0.1, y: 0.4, ease: "sine.inOut" }, "s1")
                   .to(modelContainer.position, { x: 4.5, y: 1, z: 0, ease: "sine.inOut" }, "s2").to(modelContainer.rotation, { x: 0.2, y: -0.5, ease: "sine.inOut" }, "s2")
                   .to(modelContainer.position, { x: -4, y: 0, z: 1, ease: "sine.inOut" }, "s3").to(modelContainer.rotation, { x: -0.1, y: 0.3, ease: "sine.inOut" }, "s3")
                   .to(modelContainer.position, { x: 0, y: 0.5, z: 2.5, ease: "power2.out" }, "s4").to(modelContainer.rotation, { x: 0, y: 0, ease: "power2.out" }, "s4");
-            });
-
-            // МОБИЛКА: Кинематографичный полет по центру сквозь текст
-            mm.add("(max-width: 768px)", () => {
-                modelContainer.position.set(0, -2, 0); modelContainer.rotation.set(0.2, -0.2, 0);
-                gsap.timeline({ scrollTrigger: { trigger: ".ui-layer", start: "top top", end: "bottom bottom", scrub: 1.5 }})
-                  .to(modelContainer.position, { y: 2, z: -1, ease: "sine.inOut" }, "s1").to(modelContainer.rotation, { y: 0.5, ease: "sine.inOut" }, "s1")
-                  .to(modelContainer.position, { y: -1, z: -2, ease: "sine.inOut" }, "s2").to(modelContainer.rotation, { y: -0.5, ease: "sine.inOut" }, "s2")
-                  .to(modelContainer.position, { y: 2, z: -1, ease: "sine.inOut" }, "s3").to(modelContainer.rotation, { y: 0.2, ease: "sine.inOut" }, "s3")
-                  .to(modelContainer.position, { y: -1, z: 1, ease: "power2.out" }, "s4").to(modelContainer.rotation, { x: 0, y: 0, ease: "power2.out" }, "s4");
-            });
+            }
         }
 
         let mouseX = 0; let mouseY = 0; 
@@ -495,20 +490,14 @@
             requestAnimationFrame(animate);
             const t = clock.getElapsedTime();
             
-            if(modelObj) {
-                // Легкое дыхание работает везде
+            if(modelObj && !isMobile) {
                 modelObj.position.y = Math.sin(t * 1.5) * 0.1;
-                
-                // Слежение за мышкой только на ПК
-                if(!isMobile) {
-                    modelObj.rotation.y += 0.03 * (mouseX * 0.0005 - modelObj.rotation.y);
-                    modelObj.rotation.x += 0.03 * (mouseY * 0.0005 - modelObj.rotation.x);
-                }
+                modelObj.rotation.y += 0.03 * (mouseX * 0.0005 - modelObj.rotation.y);
+                modelObj.rotation.x += 0.03 * (mouseY * 0.0005 - modelObj.rotation.x);
             }
             
             particlesMesh.rotation.y = t * 0.02; particlesMesh.position.y = Math.sin(t * 0.5) * 0.1;
             
-            // Параллакс фона только на ПК
             if(!isMobile) {
                 scene.rotation.x += 0.01 * ((mouseY * 0.0001) - scene.rotation.x); 
                 scene.rotation.y += 0.01 * ((mouseX * 0.0001) - scene.rotation.y);
