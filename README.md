@@ -1,20 +1,21 @@
 # Уборка «Без Изъяна» — клининг в Набережных Челнах
 
-**Чёрный фон, неоново-мятный акцент, смелая типографика и 3D-обезьянка со шваброй — сайт клининговой компании, который запоминается с первого экрана.**
+**Сайт клининговой компании: чёрный фон, неоново-мятный акцент, смелая типографика и 3D-обезьянка со шваброй на Three.js.**
 
 [![Live Demo](https://img.shields.io/badge/Открыть_сайт-bansheee46.github.io%2Fbez--izjana-000000?style=for-the-badge&logo=githubpages&logoColor=white)](https://bansheee46.github.io/bez-izjana/)
 [![Three.js](https://img.shields.io/badge/Three.js-GLTF_·_Draco-000000?style=flat-square&logo=threedotjs&logoColor=white)](index.html)
 [![HTML](https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white)](index.html)
+[![CSS](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)](index.html)
 
 <img src="docs/preview.jpg" alt="Уборка Без Изъяна — герой с 3D-обезьянкой" width="100%" />
 
 ## О проекте
 
-Лендинг для реальной клининговой компании **«Уборка Без Изъяна»** (Набережные Челны): от доставки инвентаря до финального блеска, 24/7 без выходных.
+Лендинг для клининговой компании **«Уборка Без Изъяна»** из Набережных Челнов: от доставки инвентаря до финального блеска, 24/7 без выходных.
 
-- **Hero с 3D** — глянцевая обезьянка со шваброй в кольце, `monkey.glb` + Draco-декодер, плавное покачивание и реакция на курсор.
+- **Hero с 3D** — глянцевая обезьянка со шваброй в кольце: `monkey.glb` + Draco-декодер, плавное покачивание и реакция на курсор.
 - **Неоновая типографика** — крупный заголовок «Искусство безупречной чистоты» в белом и мятном.
-- **Секции** — «О нас», «Услуги и цены», «Как мы работаем» (алгоритм работы), форма заявки.
+- **Секции** — «О нас», «Услуги и цены», «Как мы работаем», форма заявки.
 - **Контакты** — телефон `+7 960 046-64-90`, кнопка «Заказать аудит».
 - **Адаптив** — отдельные брейкпоинты для планшетов и телефонов.
 
@@ -30,17 +31,8 @@
 | Слой | Технологии |
 |------|------------|
 | 3D | Three.js, GLTFLoader, DRACOLoader (`monkey.glb`, `draco/`) |
-| Фронтенд | Vanilla HTML / CSS / JS, CSS-анимации, IntersectionObserver |
-| Деплой | Статический сайт (`.htaccess` с MIME-типами для `.glb` / `.wasm`) |
-
-## Запуск
-
-```bash
-git clone https://github.com/Bansheee46/bez-izjana.git
-cd bez-izjana
-python3 -m http.server 8000
-# открой http://localhost:8000
-```
+| Фронтенд | HTML5, CSS3, Vanilla JavaScript, CSS-анимации, IntersectionObserver |
+| Деплой | Статический сайт (`.htaccess` с MIME-типами для `.glb` и `.wasm`) |
 
 ## Структура
 
@@ -53,11 +45,12 @@ python3 -m http.server 8000
 └── .htaccess           # MIME-типы для GLB и WASM
 ```
 
-## Известные особенности
+## Статус
 
-- На очень узких экранах (~390px) возможен небольшой горизонтальный скролл — стоит поправить контейнер hero.
-- Для корректной загрузки Draco и `.glb` лучше использовать локальный сервер, а не `file://`.
+- Для загрузки Draco и `.glb` нужен HTTP-сервер — GitHub Pages подходит.
+- На очень узких экранах (~390 px) возможен небольшой горизонтальный скролл в hero.
 
----
+## Автор
 
-Сделано в студии **Bansheebbyy**
+Сделано в [**Bansheebbyy**](https://bansheee46.github.io/Bansheebbyy/) — digital-студия уютных интерфейсов · 2026  
+[GitHub](https://github.com/Bansheee46) · [Все проекты](https://github.com/Bansheee46?tab=repositories)
